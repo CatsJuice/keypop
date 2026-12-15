@@ -22,8 +22,12 @@ final class PlayController {
     private var exitStart: TimeInterval = 0
     private(set) var isPlaying = false
 
-    /// 退出组合键：按住 ⌃⌥⌘ 再按住 E 1.5 秒
-    private let exitKey = 14
+    /// 退出组合键：只按住 ⌃ Control + Esc（不能有其他任何键）1.5 秒
+    private let exitKey = 53   // Esc
+    /// 修饰键的 keyCode（⌘⇧⇪⌥⌃ 左右两侧、fn），它们的状态看 flags，不进 pressedKeys
+    private static let modifierCodes: Set<Int> = Set(54...63)
+    /// 当前按住的非修饰键（含媒体键）
+    private var pressedKeys: Set<Int> = []
     private let exitHold: TimeInterval = 1.5
     var onExit: (() -> Void)?
 
@@ -32,6 +36,7 @@ final class PlayController {
     func start() {
         guard !isPlaying else { return }
         isPlaying = true
+        pressedKeys.removeAll()
         NSApp.activate(ignoringOtherApps: true)
 
         let level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
@@ -117,12 +122,21 @@ final class PlayController {
     // MARK: 按键
 
     private func handle(_ e: KeyboardLock.Event) {
-        let exitMods: NSEvent.ModifierFlags = [.control, .option, .command]
-        if e.code == exitKey && e.flags.isSuperset(of: exitMods) {
-            if e.isDown { if exitTimer == nil { beginExit(byMouse: false) } } else if !exitByMouse { cancelExit() }
+        if !Self.modifierCodes.contains(e.code) {
+            if e.isDown { pressedKeys.insert(e.code) } else { pressedKeys.remove(e.code) }
+        }
+        // 只有 ⌃ 和 Esc 被按住，别的修饰键、普通键、媒体键都没按
+        let mods = e.flags.intersection([.control, .option, .command, .shift, .function])
+        let comboHeld = mods == [.control] && pressedKeys == [exitKey]
+
+        if exitTimer != nil && !exitByMouse {
+            if comboHeld { return }
+            cancelExit()   // 松开或多按了任何键都取消
+        }
+        if comboHeld && e.isDown {
+            beginExit(byMouse: false)
             return
         }
-        if exitTimer != nil && !exitByMouse && !e.flags.isSuperset(of: exitMods) { cancelExit() }
         if exitTimer != nil { return }
         guard e.isDown else { return }
 

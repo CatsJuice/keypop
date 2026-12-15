@@ -113,7 +113,7 @@ struct LauncherView: View {
     private var footer: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("家长退出：按住左上角「退出」按钮，或按住 ⌃⌥⌘ 再按住 E，约 1.5 秒")
+                Text("家长退出：按住左上角「退出」按钮，或只按住 ⌃ Control + Esc，约 1.5 秒")
                 HStack(spacing: 6) {
                     Text("v\(updater.version)")
                     Text("·")

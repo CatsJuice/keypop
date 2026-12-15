@@ -112,7 +112,7 @@ final class PlayScene: SKScene {
         node.addChild(piano)
         node.addChild(label("随便按键盘吧！", size: unit * 0.075, weight: .heavy, y: -unit * 0.06))
         node.addChild(label("每个按键都有不同的特效和声音", size: unit * 0.03, weight: .medium, y: -unit * 0.13, alpha: 0.6))
-        node.addChild(label("家长退出：按住 ⌃ ⌥ ⌘ 再按住 E", size: unit * 0.022, weight: .medium, y: -size.height / 2 + unit * 0.05, alpha: 0.35))
+        node.addChild(label("家长退出：长按 ⌃ Control + Esc", size: unit * 0.022, weight: .medium, y: -size.height / 2 + unit * 0.05, alpha: 0.35))
         overlay.addChild(node)
         hint = node
     }

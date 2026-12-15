@@ -100,6 +100,7 @@ final class KeyboardLock {
         if f.contains(.maskAlternate) { m.insert(.option) }
         if f.contains(.maskCommand) { m.insert(.command) }
         if f.contains(.maskShift) { m.insert(.shift) }
+        if f.contains(.maskSecondaryFn) { m.insert(.function) }
         return m
     }
 }
